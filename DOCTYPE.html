@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tienda Lúmina™</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #f4f4f4;
+      color: #333;
+    }
+    header {
+      background: #000;
+      color: #fff;
+      padding: 1rem 2rem;
+      text-align: center;
+      font-size: 1.8rem;
+      font-weight: bold;
+    }
+    .productos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      padding: 2rem;
+    }
+    .producto {
+      background: white;
+      padding: 1rem;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    .producto img {
+      max-width: 100%;
+      height: 150px;
+      object-fit: contain;
+    }
+    .producto h3 {
+      margin: 0.5rem 0;
+    }
+    .producto p {
+      margin: 0.3rem 0;
+    }
+    .producto button {
+      padding: 0.5rem 1rem;
+      background: #000;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    #carrito {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      background: white;
+      padding: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      width: 300px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    #carrito h4 {
+      margin: 0 0 0.5rem;
+    }
+    #formularioCompra {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.4);
+      z-index: 1000;
+    }
+    #formularioCompra input, #formularioCompra select {
+      width: 100%;
+      padding: 0.5rem;
+      margin: 0.5rem 0;
+    }
+    #formularioCompra button {
+      background: #000;
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<header>Tienda Lúmina™ - Tecnología en Iluminación</header>
+
+<div class="productos" id="lista-productos">
+  <!-- Se cargan automáticamente -->
+</div>
+
+<div id="carrito">
+  <h4>🛒 Carrito</h4>
+  <ul id="lista-carrito"></ul>
+  <button onclick="mostrarFormulario()">Finalizar Compra</button>
+</div>
+
+<div id="formularioCompra">
+  <h3>Completa tus datos:</h3>
+  <input type="text" placeholder="Nombre completo" required>
+  <input type="text" placeholder="Dirección / Ubicación" required>
+  <input type="email" placeholder="Correo electrónico" required>
+  <select>
+    <option value="">Selecciona método de pago</option>
+    <option value="tarjeta">Tarjeta de crédito</option>
+    <option value="debito">Débito</option>
+    <option value="paypal">PayPal</option>
+  </select>
+  <input type="text" placeholder="Número de tarjeta" maxlength="16" required>
+  <input type="text" placeholder="Fecha de vencimiento (MM/AA)" maxlength="5" required>
+  <input type="text" placeholder="Código CVV" maxlength="3" required>
+  <button onclick="enviarCompra()">Pagar</button>
+</div>
+
+<script>
+  const productos = [
+    { nombre: "LúminaClip™ LED Blanco", precio: 8990, imagen: "https://via.placeholder.com/200x150?text=Clip+LED+Blanco" },
+    { nombre: "LúminaClip™ LED Azul", precio: 8990, imagen: "https://via.placeholder.com/200x150?text=Clip+LED+Azul" },
+    { nombre: "LúminaGlow™ Sensor Pro", precio: 14990, imagen: "https://via.placeholder.com/200x150?text=Glow+Sensor+Pro" },
+    { nombre: "LúminaStand™", precio: 11990, imagen: "https://via.placeholder.com/200x150?text=Stand" },
+    { nombre: "LúminaClip™ Recargable", precio: 9900, imagen: "https://via.placeholder.com/200x150?text=Recargable" },
+    { nombre: "LúminaSet™ Triple Pack", precio: 22990, imagen: "https://via.placeholder.com/200x150?text=Set+Triple" },
+    { nombre: "LúminaAuto™ Motion Light", precio: 13990, imagen: "https://via.placeholder.com/200x150?text=Motion+Light" },
+    { nombre: "LúminaMini™ para Laptop", precio: 6990, imagen: "https://via.placeholder.com/200x150?text=Mini+Laptop" },
+    { nombre: "LúminaUSB™ RGB Light", precio: 7990, imagen: "https://via.placeholder.com/200x150?text=USB+RGB" },
+    { nombre: "LúminaPro™ Profesional", precio: 17990, imagen: "https://via.placeholder.com/200x150?text=Pro" }
+  ];
+
+  const contenedor = document.getElementById("lista-productos");
+  const carrito = document.getElementById("lista-carrito");
+
+  productos.forEach((p, i) => {
+    const div = document.createElement("div");
+    div.className = "producto";
+    div.innerHTML = `
+      <img src="${p.imagen}" alt="${p.nombre}">
+      <h3>${p.nombre}</h3>
+      <p>$${p.precio.toLocaleString()}</p>
+      <button onclick="agregarAlCarrito('${p.nombre}', ${p.precio})">Agregar</button>
+    `;
+    contenedor.appendChild(div);
+  });
+
+  const agregarAlCarrito = (nombre, precio) => {
+    const li = document.createElement("li");
+    li.textContent = `${nombre} - $${precio.toLocaleString()}`;
+    carrito.appendChild(li);
+  };
+
+  const mostrarFormulario = () => {
+    document.getElementById("formularioCompra").style.display = "block";
+  };
+
+  const enviarCompra = () => {
+    alert("Gracias por tu compra. ¡Procesando pago!");
+    carrito.innerHTML = "";
+    document.getElementById("formularioCompra").style.display = "none";
+  };
+</script>
+
+</body>
+</html>
